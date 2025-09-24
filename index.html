@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story Assembly Memory Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .title {
+            font-size: 2.5em;
+            color: #4a5568;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .level-info {
+            font-size: 1.4em;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+
+        .registration-form {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .registration-form h2 {
+            margin-bottom: 25px;
+            font-size: 2em;
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #cbd5e0;
+            border-radius: 10px;
+            background: #f7fafc;
+            color: #4a5568;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input::placeholder {
+            color: #a0aec0;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.2);
+            background: #fff;
+        }
+
+        .form-group select option {
+            background: #fff;
+            color: #4a5568;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .player-info {
+            background: #f7fafc;
+            padding: 18px 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 2px solid #e2e8f0;
+        }
+
+        .player-details {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .player-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .player-meta {
+            font-size: 1.1em;
+            color: #718096;
+            background: #edf2f7;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .game-area {
+            margin-bottom: 30px;
+        }
+
+        .instruction {
+            font-size: 1.2em;
+            color: #4a5568;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .scrambled-emojis {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px dashed #cbd5e0;
+        }
+
+        .emoji-item {
+            font-size: 3em;
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .emoji-item:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .emoji-item:active {
+            cursor: grabbing;
+        }
+
+        .emoji-item.selected {
+            border-color: #667eea;
+            background: #e6fffa;
+        }
+
+        .story-sequence {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #e6fffa;
+            border-radius: 15px;
+            border: 2px solid #38b2ac;
+            min-height: 120px;
+            align-items: center;
+        }
+
+        .sequence-slot {
+            font-size: 3em;
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            border: 2px dashed #cbd5e0;
+            min-width: 80px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .sequence-slot.filled {
+            border: 2px solid #38b2ac;
+            background: #f0fff4;
+        }
+
+        .sequence-slot.drop-target {
+            border-color: #667eea;
+            background: #ebf8ff;
+            transform: scale(1.05);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        .btn-change-player {
+            background: linear-gradient(135deg, #ff8a00, #ff2e00);
+            color: white;
+            font-size: 0.9em;
+            padding: 8px 16px;
+        }
+
+        .btn-clear-leaderboard {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+            color: white;
+            font-size: 0.9em;
+            padding: 8px 16px;
+            margin-top: 15px;
+        }
+
+        .story-display {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-size: 1.3em;
+            color: #2d3748;
+            line-height: 1.6;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .story-display.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animated-sequence {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .animated-emoji {
+            font-size: 2.5em;
+            opacity: 0;
+            transform: scale(0);
+            animation: popIn 0.5s ease-out forwards;
+        }
+
+        @keyframes popIn {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 2px solid #68d391;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 2px solid #fc8181;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #4a5568;
+            font-size: 0.9em;
+        }
+
+        .end-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .end-screen.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .end-title {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .leaderboard {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .leaderboard h3 {
+            margin-bottom: 20px;
+            font-size: 1.6em;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            transition: background 0.3s;
+        }
+
+        .leaderboard-entry:hover {
+            background: #edf2f7;
+            border-radius: 8px;
+        }
+
+        .leaderboard-entry.current-player {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .entry-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .entry-name {
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #4a5568;
+        }
+
+        .entry-dept {
+            font-size: 0.9em;
+            color: #718096;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            border: 2px solid #667eea;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+            color: #667eea;
+            font-size: 1.8em;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            background: #f7fafc;
+            color: #4a5568;
+            font-size: 1em;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 1em;
+        }
+
+        @media (max-width: 600px) {
+            .emoji-item, .sequence-slot {
+                font-size: 2.5em;
+                padding: 12px;
+                min-width: 60px;
+                min-height: 60px;
+            }
+            
+            .title {
+                font-size: 2em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 80%;
+                max-width: 200px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .player-details {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Registration Form -->
+        <div class="registration-form" id="registrationForm">
+            <h2>🎭 Story Assembly Registration</h2>
+            <form id="playerForm">
+                <div class="form-group">
+                    <label for="playerName">Name:</label>
+                    <input type="text" id="playerName" name="playerName" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="playerDepartment">Department:</label>
+                        <select id="playerDepartment" name="playerDepartment" required>
+                            <option value="">Select Department</option>
+                            <option value="Civil">Civil Engineering</option>
+                            <option value="Mechanical">Mechanical Engineering</option>
+                            <option value="CS">Computer Science</option>
+                            <option value="AI ML">AI & Machine Learning</option>
+                            <option value="DS">Data Science</option>
+                            <option value="EEE">Electrical & Electronics</option>
+                            <option value="ECE">Electronics & Communication</option>
+                            <option value="MCA">Master of Computer Applications</option>
+                            <option value="Science and Humanities">Science & Humanities</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="playerSemester">Semester:</label>
+                        <select id="playerSemester" name="playerSemester" required>
+                            <option value="">Select Semester</option>
+                            <option value="S1">Semester 1</option>
+                            <option value="S2">Semester 2</option>
+                            <option value="S3">Semester 3</option>
+                            <option value="S4">Semester 4</option>
+                            <option value="S5">Semester 5</option>
+                            <option value="S6">Semester 6</option>
+                            <option value="S7">Semester 7</option>
+                            <option value="S8">Semester 8</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">🚀 Start Playing</button>
+            </form>
+            <div class="leaderboard">
+                <h3>🏆 Top 5 Players</h3>
+                <div id="leaderboard-list">
+                    <div class="leaderboard-entry">
+                        <span>No records yet</span>
+                        <span>-</span>
+                    </div>
+                </div>
+                <button class="btn btn-clear-leaderboard" onclick="showClearModal()">Clear Leaderboard</button>
+            </div>
+        </div>
+
+        <!-- Game Interface -->
+        <div class="game-interface hidden" id="gameInterface">
+            <div class="header">
+                <h1 class="title">🎭 Story Assembly</h1>
+                <div class="player-info">
+                    <div class="player-details">
+                        <div class="player-name" id="displayName"></div>
+                        <div class="player-meta" id="displayMeta"></div>
+                    </div>
+                    <button class="btn btn-change-player" onclick="changePlayer()">Change Player</button>
+                </div>
+                <div class="level-info">Level <span id="currentLevel">1</span> of 50</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="game-area" id="gameArea">
+                <div class="instruction" id="instruction">
+                    Drag the emojis below to arrange them in the correct story order!
+                </div>
+
+                <div class="scrambled-emojis" id="scrambledEmojis"></div>
+
+                <div class="story-sequence" id="storySequence"></div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" id="submitBtn">Submit Story</button>
+                    <button class="btn btn-secondary" id="resetBtn">🔄 Reset</button>
+                </div>
+
+                <div id="message"></div>
+            </div>
+
+            <div class="story-display" id="storyDisplay"></div>
+
+            <div class="end-screen" id="endScreen">
+                <div class="end-title" id="end-title"></div>
+                <p id="end-message"></p>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="attemptsCount">0</div>
+                    <div class="stat-label">Attempts</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="livesCount">3</div>
+                    <div class="stat-label">Lives</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="timeElapsed">0s</div>
+                    <div class="stat-label">Time</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="score">0</div>
+                    <div class="stat-label">Score</div>
+                </div>
+            </div>
+
+            <div class="leaderboard">
+                <h3>🏆 Top 5 Players</h3>
+                <div id="leaderboard-list-game">
+                    <div class="leaderboard-entry">
+                        <span>No records yet</span>
+                        <span>-</span>
+                    </div>
+                </div>
+                <button class="btn btn-clear-leaderboard" onclick="showClearModal()">Clear Leaderboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clear Leaderboard Modal -->
+    <div class="modal" id="clearModal">
+        <div class="modal-content">
+            <h3>Clear Leaderboard</h3>
+            <p>Enter admin password to clear the leaderboard:</p>
+            <input type="password" id="adminPassword" placeholder="Admin Password">
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="clearLeaderboard()">Clear</button>
+                <button class="btn btn-secondary" onclick="hideClearModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let currentLevel = 1;
+        let currentStory = null;
+        let playerSequence = [];
+        let attempts = 0;
+        let lives = 3;
+        let score = 0;
+        let startTime = Date.now();
+        let gameTimer = null;
+        let currentPlayer = null;
+        let leaderboard = JSON.parse(localStorage.getItem('storyAssemblyLeaderboard')) || [];
+        const ADMIN_PASSWORD = "mcais1";
+
+        // Story levels (50 levels with increasing complexity)
+        const levels = [
+            {
+                emojis: ['🐱', '🥛', '😴'],
+                story: "The cat drinks milk and falls asleep."
+            },
+            {
+                emojis: ['🌞', '🌱', '🌸'],
+                story: "The sun helps the plant grow into a flower."
+            },
+            {
+                emojis: ['👶', '🍼', '😊'],
+                story: "The baby drinks milk and smiles happily."
+            },
+            {
+                emojis: ['🐕', '🦴', '🏃'],
+                story: "The dog takes the bone and runs away."
+            },
+            {
+                emojis: ['🌧️', '☔', '👦'],
+                story: "It rains, so the boy uses an umbrella."
+            },
+            {
+                emojis: ['🛏️', '⏰', '🌅', '😊'],
+                story: "Someone sleeps in bed. The alarm rings at sunrise and they wake up happy."
+            },
+            {
+                emojis: ['🍞', '🍯', '🥛', '😋'],
+                story: "Toast is made with honey. Milk is poured. Everything tastes delicious."
+            },
+            {
+                emojis: ['🚗', '⛽', '🛣️', '🏠'],
+                story: "The car gets gas, drives on the road, and arrives home."
+            },
+            {
+                emojis: ['📚', '📝', '💡', '😊'],
+                story: "Someone reads books, writes notes, has an idea, and feels happy."
+            },
+            {
+                emojis: ['🎂', '🕯️', '💨', '🎉'],
+                story: "There's a birthday cake with candles. Someone blows them out and celebrates."
+            },
+            {
+                emojis: ['🐱', '🦋', '🏃', '🌳', '😴'],
+                story: "The cat sees a butterfly and chases it. After running to the tree, the cat gets tired and sleeps."
+            },
+            {
+                emojis: ['👦', '⚽', '🏃', '🥅', '🎉'],
+                story: "The boy kicks the soccer ball, runs with it to the goal, scores, and celebrates!"
+            },
+            {
+                emojis: ['🌱', '💧', '🌞', '🌿', '🌺'],
+                story: "A seed gets water and sunlight. It grows into a green plant and then blooms into a flower."
+            },
+            {
+                emojis: ['🍳', '🥓', '🍞', '☕', '😋'],
+                story: "Eggs and bacon are cooked. Toast is made and coffee is brewed. Everything tastes great!"
+            },
+            {
+                emojis: ['🎣', '🐟', '🍽️', '👨‍🍳', '😊'],
+                story: "Someone goes fishing and catches a fish. The chef cooks it on a plate and everyone smiles."
+            },
+            {
+                emojis: ['🐕', '🦴', '🕳️', '😱', '🏃', '🏠'],
+                story: "The dog finds a bone but falls into a hole! Scared, it runs all the way back home safely."
+            },
+            {
+                emojis: ['🦅', '🪺', '🥚', '🐣', '🍼', '😊'],
+                story: "An eagle sits in its nest on an egg. The chick hatches, needs feeding, and everyone is happy."
+            },
+            {
+                emojis: ['👧', '🎨', '🖌️', '🖼️', '👏', '😊'],
+                story: "A girl picks up paints and brushes. She creates a beautiful picture. Everyone claps and she smiles."
+            },
+            {
+                emojis: ['🌧️', '☔', '🌈', '☀️', '🦆', '💦'],
+                story: "It's raining so someone uses an umbrella. A rainbow appears when the sun comes out and a duck splashes in puddles."
+            },
+            {
+                emojis: ['🚗', '⛽', '🛣️', '🏔️', '📸', '🏠'],
+                story: "The car gets gas and drives on the highway to the mountains. After taking photos, it returns home."
+            },
+            {
+                emojis: ['🏴‍☠️', '🗺️', '🏝️', '⚓', '💰', '🦜', '👑', '⚔️', '🏆'],
+                story: "Pirates used a treasure map to find a mysterious island. They dropped anchor and discovered gold treasure. A parrot watched as they fought the island king with swords and claimed victory!"
+            },
+            {
+                emojis: ['🎓', '📚', '🔬', '🧪', '💡', '🏭', '💼', '🏆', '👨‍🏫'],
+                story: "After graduation, someone studied hard and did science experiments in the lab. They had a brilliant idea, started a factory business, won awards, and became a teacher."
+            },
+            {
+                emojis: ['🌱', '🌧️', '🌞', '🐛', '🦋', '🌸', '🐝', '🍯', '🧺'],
+                story: "A plant grew with rain and sunshine. A caterpillar ate the leaves and became a butterfly. The plant bloomed, attracting bees that made honey for the harvest basket."
+            },
+            {
+                emojis: ['🚀', '👨‍🚀', '🌙', '🛰️', '🔧', '🌍', '🪐', '⭐', '🏠'],
+                story: "A rocket launched with an astronaut to the moon. They fixed a satellite, saw Earth and other planets among the stars, then returned home safely."
+            },
+            {
+                emojis: ['🏰', '👸', '🐉', '⚔️', '🛡️', '💎', '👑', '💒', '🎊'],
+                story: "In a castle, a princess was threatened by a dragon. A knight with sword and shield rescued her, found gems, she became queen, they married, and celebrated!"
+            },
+            {
+                emojis: ['🎬', '📹', '🎭', '👥', '🍿', '🎪', '👏', '🏆', '🌟'],
+                story: "A movie was filmed with cameras and actors. Audiences ate popcorn watching the circus-like performance. Everyone applauded, it won awards and made the creators stars!"
+            },
+            {
+                emojis: ['⛵', '🌊', '⛈️', '🏝️', '🥥', '🔥', '🐟', '🛶', '🏠'],
+                story: "A sailboat hit rough waves in a storm and reached a desert island. They found coconuts, made fire, caught fish, built a canoe, and sailed home."
+            },
+            {
+                emojis: ['🎵', '🎸', '🎤', '🎪', '👥', '📱', '💿', '📺', '🌟'],
+                story: "A musician played guitar and sang into a microphone at the circus. The crowd filmed it, recorded an album, appeared on TV, and became a star!"
+            },
+            {
+                emojis: ['🏥', '👩‍⚕️', '🔬', '💊', '🧬', '🏆', '📰', '🌍', '❤️'],
+                story: "In a hospital, a doctor researched and created new medicine. She discovered DNA secrets, won awards, made headlines worldwide, and saved many hearts."
+            },
+            {
+                emojis: ['🎨', '🖼️', '🏛️', '👥', '📸', '📰', '💰', '🏆', '🌟'],
+                story: "An artist painted a masterpiece displayed in a museum. Crowds came to see it, photographers captured it, newspapers covered it, it sold for lots of money, won awards, and made the artist famous!"
+            },
+            {
+                emojis: ['🌍', '🛸', '👽', '🔬', '🧪', '💉', '🏥', '👩‍⚕️', '📰', '🤝', '🌟'],
+                story: "Aliens visited Earth and met with scientists in labs. They shared medical technology and vaccines. Doctors used them in hospitals, newspapers reported the story, humans and aliens became friends under the stars."
+            },
+            {
+                emojis: ['🏔️', '❄️', '🧗‍♂️', '⛺', '🔥', '🐺', '🥩', '🌅', '📸', '🏆', '📚'],
+                story: "A brave climber scaled snowy mountains and camped overnight. They made a fire but encountered wolves, shared meat with them, watched the sunrise, took photos, won awards, and wrote a book about the adventure."
+            },
+            {
+                emojis: ['🎪', '🤹‍♂️', '🎭', '🦁', '🐘', '👏', '🎫', '💰', '📺', '🌟', '🏆'],
+                story: "At the circus, a juggler performed with masks while lions and elephants amazed the crowd. People applauded, bought expensive tickets, it was filmed for TV, made stars of the performers, and won awards."
+            },
+            {
+                emojis: ['🌊', '🏄‍♀️', '🦈', '🚁', '⚕️', '🏥', '📰', '💪', '🏆', '🎬', '🌟'],
+                story: "A surfer encountered a shark attack in the waves. A helicopter rescued her to the hospital for medical care. Newspapers covered her recovery, she became stronger, won competitions, starred in movies, and became famous."
+            },
+            {
+                emojis: ['🚀', '👨‍🚀', '🪐', '👽', '🔧', '🛰️', '📡', '🌍', '🤝', '🏆', '📚'],
+                story: "An astronaut flew to Saturn and met aliens who needed help fixing their satellite. Using radio signals to communicate with Earth, they worked together, became friends, won space awards, and wrote history books."
+            },
+            {
+                emojis: ['🏰', '👸', '🧙‍♂️', '🔮', '🐉', '⚔️', '💎', '👑', '💒', '🎉', '📖'],
+                story: "In an ancient castle, a princess met a wizard with a crystal ball who warned about a dragon. She fought with a sword, found magical gems, became queen, married in a grand ceremony, celebrated, and her story became legend."
+            },
+            {
+                emojis: ['🌴', '🏝️', '⛵', '⛈️', '🥥', '🔥', '🐟', '📱', '🛟', '🚁', '🏠'],
+                story: "Sailors reached a tropical island after their boat was hit by a storm. They survived on coconuts, made fire, caught fish, used a phone to call for help, got rescued by helicopter, and sailed home."
+            },
+            {
+                emojis: ['🎭', '🎬', '👥', '🎪', '🎵', '🏆', '📰', '💰', '📺', '🌟', '🏛️'],
+                story: "Theater actors made a movie about circus performers with music. It won awards, made newspaper headlines, earned lots of money, was shown on TV, made them stars, and is now displayed in museums."
+            },
+            {
+                emojis: ['🔬', '🧪', '💊', '🦠', '💉', '🏥', '👩‍⚕️', '🌍', '❤️', '🏆', '📚'],
+                story: "Scientists worked in labs creating medicine to fight dangerous viruses. They developed vaccines, worked with doctors in hospitals worldwide, saved many lives, won prestigious awards, and published their research."
+            },
+            {
+                emojis: ['🎨', '🖌️', '🎭', '🏛️', '👥', '📸', '📰', '💰', '🏆', '🌟', '📚'],
+                story: "An artist painted with brushes, creating theatrical masks displayed in a famous museum. Crowds came to see them, photographers captured the art, newspapers featured it, it sold for millions, won awards, made the artist a star, and inspired art books."
+            },
+            {
+                emojis: ['🌍', '🛸', '👽', '🔬', '🧪', '💉', '🏥', '👩‍⚕️', '📰', '📺', '🤝', '🌟', '🏆'],
+                story: "Aliens visited Earth and shared advanced science with human researchers in laboratories. They created revolutionary vaccines used in hospitals by doctors. The news was covered by newspapers and television. Humans and aliens formed lasting friendships, became famous worldwide, and won intergalactic peace awards."
+            },
+            {
+                emojis: ['🏔️', '❄️', '🧗‍♂️', '⛺', '🔥', '🐺', '🥩', '🌅', '📸', '🏆', '📚', '🎬', '🌟'],
+                story: "An adventurer climbed treacherous snowy mountains, camped in harsh conditions, and built fires to survive. Wild wolves appeared, but sharing food made them friends. At sunrise, stunning photos were taken, awards were won, books were written, movies were made, and the climber became a legendary star."
+            },
+            {
+                emojis: ['🎪', '🤹‍♂️', '🎭', '🦁', '🐘', '👏', '🎫', '💰', '📺', '🌟', '🏆', '🎬', '📚'],
+                story: "The greatest circus featured amazing jugglers, theatrical performers, majestic lions, and gentle elephants. Audiences gave thunderous applause, expensive tickets sold out, massive profits were made, TV shows featured them, they became international stars, won entertainment awards, movies were made about them, and books documented their incredible journey."
+            },
+            {
+                emojis: ['🌊', '🏄‍♀️', '🦈', '🚁', '⚕️', '🏥', '📰', '💪', '🏆', '🎬', '📚', '🌟', '🤝'],
+                story: "A brave surfer survived a terrifying shark attack in massive waves. Helicopter paramedics rushed her to the hospital for life-saving medical treatment. Newspapers covered her miraculous recovery, she became incredibly strong, won surfing championships, starred in inspiring movies, wrote bestselling books, became a global star, and now helps other survivors."
+            },
+            {
+                emojis: ['🚀', '👨‍🚀', '🪐', '👽', '🔧', '�Satellite️', '📡', '🌍', '🤝', '🏆', '📚', '🎬', '🌟'],
+                story: "An astronaut's mission to Saturn led to first contact with friendly aliens who needed help repairing their advanced satellite. Using powerful radio signals to communicate with Earth, they collaborated successfully, formed intergalactic friendships, won space exploration awards, published scientific books, starred in documentary films, and became cosmic heroes."
+            },
+            {
+                emojis: ['🏰', '👸', '🧙‍♂️', '🔮', '🐉', '⚔️', '💎', '👑', '💒', '🎉', '📖', '🎭', '🌟'],
+                story: "In an enchanted castle, a brave princess consulted with a wise wizard and his mystical crystal ball about an approaching dragon threat. She wielded a magical sword in epic battle, discovered priceless enchanted gems, was crowned queen, celebrated with a royal wedding, threw grand festivities, had her tale recorded in legendary books, inspired theatrical plays, and became a timeless star of folklore."
+            },
+            {
+                emojis: ['🌴', '🏝️', '⛵', '⛈️', '🥥', '🔥', '🐟', '📱', '🛟', '🚁', '🏠', '📰', '🏆'],
+                story: "Sailors were shipwrecked on a remote tropical island after a devastating storm destroyed their boat. They survived by eating coconuts, building fires, catching fish, and using a satellite phone to call for rescue. A helicopter found them with life preservers, they returned home safely, newspapers covered their survival story, and they won bravery awards."
+            },
+            {
+                emojis: ['🎭', '🎬', '👥', '🎪', '🎵', '🏆', '📰', '💰', '📺', '🌟', '🏛️', '📚', '🤝'],
+                story: "Theater actors created an epic movie about circus performers with incredible musical numbers. It won prestigious awards, made international newspaper headlines, earned billions of dollars, was featured on television worldwide, made them global superstars, was displayed in famous museums, inspired countless books, and brought people together through the universal language of art."
+            },
+            {
+                emojis: ['🔬', '🧪', '💊', '🦠', '💉', '🏥', '👩‍⚕️', '🌍', '❤️', '🏆', '📚', '🎬', '🌟'],
+                story: "Brilliant scientists worked tirelessly in advanced laboratories, creating revolutionary medicine to fight deadly viruses. They developed life-saving vaccines, partnered with doctors in hospitals across the globe, saved millions of hearts and lives, won Nobel prizes, published groundbreaking research books, starred in documentary films, and became heroes to humanity."
+            },
+            {
+                emojis: ['🎨', '🖌️', '🎭', '🏛️', '👥', '📸', '📰', '💰', '🏆', '🌟', '📚', '🎬', '🤝', '❤️'],
+                story: "A visionary artist painted masterpieces with magical brushes, creating theatrical masks that captured human emotion. Displayed in the world's greatest museums, massive crowds gathered, photographers documented the phenomenon, newspapers featured front-page stories, artworks sold for record-breaking amounts, prestigious awards were won, international stardom followed, inspiring books were written, documentary films were made, communities united in appreciation, and hearts were touched by the power of creative expression."
+            }
+        ];
+
+        // Helper function for shuffling
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Player Registration
+        document.getElementById('playerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('playerName').value.trim();
+            const department = document.getElementById('playerDepartment').value;
+            const semester = document.getElementById('playerSemester').value;
+            
+            if (name && department && semester) {
+                currentPlayer = {
+                    name: name,
+                    department: department,
+                    semester: semester
+                };
+                
+                localStorage.setItem('currentStoryAssemblyPlayer', JSON.stringify(currentPlayer));
+                
+                showGameInterface();
+            }
+        });
+
+        function showGameInterface() {
+            document.getElementById('registrationForm').classList.add('hidden');
+            document.getElementById('gameInterface').classList.remove('hidden');
+            
+            document.getElementById('displayName').textContent = currentPlayer.name;
+            document.getElementById('displayMeta').textContent = `${currentPlayer.department} • ${currentPlayer.semester}`;
+            
+            updateLeaderboard();
+            startGame();
+        }
+
+        function changePlayer() {
+            currentPlayer = null;
+            localStorage.removeItem('currentStoryAssemblyPlayer');
+            
+            resetGame();
+            
+            document.getElementById('playerForm').reset();
+            
+            document.getElementById('gameInterface').classList.add('hidden');
+            document.getElementById('registrationForm').classList.remove('hidden');
+            
+            updateLeaderboard();
+        }
+
+        function startGame() {
+            currentLevel = 1;
+            attempts = 0;
+            lives = 3;
+            score = 0;
+            startTime = Date.now();
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('endScreen').classList.remove('show');
+            updateStats();
+            startTimer();
+            loadLevel();
+        }
+
+        function loadLevel() {
+            if (currentLevel > levels.length) {
+                completeGame();
+                return;
+            }
+
+            currentStory = levels[currentLevel - 1];
+            playerSequence = [];
+            
+            document.getElementById('currentLevel').textContent = currentLevel;
+            document.getElementById('progressFill').style.width = `${(currentLevel / levels.length) * 100}%`;
+            document.getElementById('storyDisplay').classList.remove('show');
+            document.getElementById('message').innerHTML = '';
+
+            const scrambledEmojis = shuffleArray([...currentStory.emojis]);
+            const scrambledContainer = document.getElementById('scrambledEmojis');
+            scrambledContainer.innerHTML = '';
+            
+            scrambledEmojis.forEach((emoji, index) => {
+                const emojiElement = document.createElement('div');
+                emojiElement.className = 'emoji-item';
+                emojiElement.textContent = emoji;
+                emojiElement.draggable = true;
+                emojiElement.dataset.emoji = emoji;
+                emojiElement.dataset.index = index;
+                
+                emojiElement.addEventListener('dragstart', handleDragStart);
+                emojiElement.addEventListener('click', handleEmojiClick);
+                
+                scrambledContainer.appendChild(emojiElement);
+            });
+
+            const sequenceContainer = document.getElementById('storySequence');
+            sequenceContainer.innerHTML = '';
+            
+            for (let i = 0; i < currentStory.emojis.length; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'sequence-slot';
+                slot.dataset.position = i;
+                
+                slot.addEventListener('dragover', handleDragOver);
+                slot.addEventListener('drop', handleDrop);
+                slot.addEventListener('click', handleSlotClick);
+                
+                sequenceContainer.appendChild(slot);
+            }
+        }
+
+        let draggedElement = null;
+        let selectedEmoji = null;
+
+        function handleDragStart(e) {
+            draggedElement = e.target;
+            e.target.style.opacity = '0.5';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.target.classList.add('drop-target');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drop-target');
+            
+            if (draggedElement) {
+                const emoji = draggedElement.dataset.emoji;
+                const position = parseInt(e.target.dataset.position);
+                
+                placeEmoji(emoji, position);
+                draggedElement.style.opacity = '1';
+                draggedElement = null;
+            }
+        }
+
+        function handleEmojiClick(e) {
+            document.querySelectorAll('.emoji-item').forEach(item => item.classList.remove('selected'));
+            
+            selectedEmoji = e.target.dataset.emoji;
+            e.target.classList.add('selected');
+        }
+
+        function handleSlotClick(e) {
+            if (selectedEmoji) {
+                const position = parseInt(e.target.dataset.position);
+                placeEmoji(selectedEmoji, position);
+                
+                document.querySelectorAll('.emoji-item').forEach(item => item.classList.remove('selected'));
+                selectedEmoji = null;
+            }
+        }
+
+        function placeEmoji(emoji, position) {
+            const existingIndex = playerSequence.indexOf(emoji);
+            if (existingIndex !== -1) {
+                playerSequence[existingIndex] = null;
+            }
+            
+            playerSequence[position] = emoji;
+            
+            updateSequenceDisplay();
+            
+            document.querySelectorAll('.emoji-item').forEach(item => {
+                if (item.dataset.emoji === emoji) {
+                    item.style.display = playerSequence.includes(emoji) ? 'none' : 'block';
+                }
+            });
+        }
+
+        function updateSequenceDisplay() {
+            const slots = document.querySelectorAll('.sequence-slot');
+            slots.forEach((slot, index) => {
+                const emoji = playerSequence[index];
+                if (emoji) {
+                    slot.textContent = emoji;
+                    slot.classList.add('filled');
+                } else {
+                    slot.textContent = '';
+                    slot.classList.remove('filled');
+                }
+            });
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            if (playerSequence.filter(e => e !== null).length !== currentStory.emojis.length) {
+                showMessage('Please arrange all emojis before submitting!', 'error');
+                return;
+            }
+            
+            attempts++;
+            updateStats();
+            
+            const isCorrect = arraysEqual(playerSequence.filter(e => e !== null), currentStory.emojis);
+            
+            if (isCorrect) {
+                const levelScore = currentLevel * 10;
+                const attemptPenalty = (attempts - 1) * 2;
+                const levelBonus = Math.max(0, levelScore - attemptPenalty);
+                
+                score += levelBonus;
+                updateStats();
+                
+                showMessage(`Correct! Well done! 🎉 +${levelBonus} points`, 'success');
+                showStoryAnimation();
+                
+                setTimeout(() => {
+                    currentLevel++;
+                    loadLevel();
+                }, 3000);
+            } else {
+                lives--;
+                updateStats();
+                if (lives === 0) {
+                    gameOver();
+                } else {
+                    showMessage(`Oops! Try again — remember the story sequence! 🤔 Lives left: ${lives}`, 'error');
+                }
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            playerSequence = [];
+            updateSequenceDisplay();
+            
+            document.querySelectorAll('.emoji-item').forEach(item => {
+                item.style.display = 'block';
+            });
+            
+            showMessage('Sequence reset! Try again! 🔄', 'error');
+        });
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+            
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function showStoryAnimation() {
+            const storyDisplay = document.getElementById('storyDisplay');
+            
+            let animatedHtml = '<div class="animated-sequence">';
+            currentStory.emojis.forEach((emoji, index) => {
+                animatedHtml += `<span class="animated-emoji" style="animation-delay: ${index * 0.2}s">${emoji}</span>`;
+            });
+            animatedHtml += '</div>';
+            animatedHtml += `<p><strong>Story:</strong> ${currentStory.story}</p>`;
+            
+            storyDisplay.innerHTML = animatedHtml;
+            storyDisplay.classList.add('show');
+        }
+
+        function arraysEqual(arr1, arr2) {
+            return arr1.length === arr2.length && arr1.every((val, index) => val === arr2[index]);
+        }
+
+        function completeGame() {
+            clearInterval(gameTimer);
+            
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            addToLeaderboard(score, elapsed);
+            
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('end-title').textContent = '🎉 Congratulations!';
+            document.getElementById('end-message').textContent = "You've completed all 50 levels of the Story Assembly Memory Game!";
+            document.getElementById('endScreen').classList.add('show');
+            
+            setTimeout(changePlayer, 3000);
+        }
+
+        function gameOver() {
+            clearInterval(gameTimer);
+            
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            addToLeaderboard(score, elapsed);
+            
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('end-title').textContent = '😔 Game Over';
+            document.getElementById('end-message').textContent = `You reached level ${currentLevel} with ${score} points!`;
+            document.getElementById('endScreen').classList.add('show');
+            
+            setTimeout(changePlayer, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('attemptsCount').textContent = attempts;
+            document.getElementById('livesCount').textContent = lives;
+            document.getElementById('score').textContent = score;
+        }
+
+        function startTimer() {
+            gameTimer = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                document.getElementById('timeElapsed').textContent = `${elapsed}s`;
+            }, 1000);
+        }
+
+        function addToLeaderboard(finalScore, time) {
+            const entry = {
+                name: currentPlayer.name,
+                department: currentPlayer.department,
+                semester: currentPlayer.semester,
+                score: finalScore,
+                time: time,
+                date: new Date().toLocaleDateString()
+            };
+            
+            leaderboard.push(entry);
+            
+            leaderboard.sort((a, b) => {
+                if (a.score !== b.score) return b.score - a.score;
+                return a.time - b.time;
+            });
+            
+            leaderboard = leaderboard.slice(0, 50);
+            
+            localStorage.setItem('storyAssemblyLeaderboard', JSON.stringify(leaderboard));
+            updateLeaderboard();
+        }
+
+        function updateLeaderboard() {
+            const list = document.getElementById('leaderboard-list');
+            const listGame = document.getElementById('leaderboard-list-game');
+            
+            if (!list || !listGame) return;
+            
+            list.innerHTML = '';
+            listGame.innerHTML = '';
+            
+            if (leaderboard.length === 0) {
+                const noRecords = '<div class="leaderboard-entry"><span>No records yet</span><span>-</span></div>';
+                list.innerHTML = noRecords;
+                listGame.innerHTML = noRecords;
+                return;
+            }
+            
+            leaderboard.slice(0, 5).forEach((entry, index) => {
+                const div = document.createElement('div');
+                div.className = 'leaderboard-entry';
+                
+                if (currentPlayer && entry.name === currentPlayer.name && 
+                    entry.department === currentPlayer.department &&
+                    entry.semester === currentPlayer.semester) {
+                    div.classList.add('current-player');
+                }
+                
+                div.innerHTML = `
+                    <div class="entry-details">
+                        <div class="entry-name">#${index + 1} ${entry.name}</div>
+                        <div class="entry-dept">${entry.department} • ${entry.semester}</div>
+                    </div>
+                    <div>
+                        <div>Score: ${entry.score}</div>
+                        <div style="font-size: 0.9em; color: #718096;">${entry.time}s</div>
+                    </div>
+                `;
+                list.appendChild(div.cloneNode(true));
+                listGame.appendChild(div);
+            });
+        }
+
+        function resetGame() {
+            currentLevel = 1;
+            attempts = 0;
+            lives = 3;
+            score = 0;
+            clearInterval(gameTimer);
+            document.getElementById('timeElapsed').textContent = '0s';
+            updateStats();
+        }
+
+        function showClearModal() {
+            document.getElementById('clearModal').style.display = 'flex';
+            document.getElementById('adminPassword').value = '';
+        }
+
+        function hideClearModal() {
+            document.getElementById('clearModal').style.display = 'none';
+        }
+
+        function clearLeaderboard() {
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === ADMIN_PASSWORD) {
+                leaderboard = [];
+                localStorage.setItem('storyAssemblyLeaderboard', JSON.stringify(leaderboard));
+                updateLeaderboard();
+                hideClearModal();
+                alert('Leaderboard cleared successfully!');
+            } else {
+                alert('Incorrect password!');
+            }
+        }
+
+        document.addEventListener('dragend', function(e) {
+            if (e.target.classList.contains('emoji-item')) {
+                e.target.style.opacity = '1';
+            }
+        });
+
+        document.addEventListener('dragleave', function(e) {
+            if (e.target.classList.contains('sequence-slot')) {
+                e.target.classList.remove('drop-target');
+            }
+        });
+
+        window.addEventListener('load', function() {
+            const savedPlayer = localStorage.getItem('currentStoryAssemblyPlayer');
+            if (savedPlayer) {
+                currentPlayer = JSON.parse(savedPlayer);
+                showGameInterface();
+            } else {
+                document.getElementById('registrationForm').classList.remove('hidden');
+            }
+            
+            updateLeaderboard();
+        });
+    </script>
+</body>
+</html>
